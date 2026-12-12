@@ -4,6 +4,7 @@
 
 Arutana の広告がない広告枠では、Fluct の広告を代わりに表示できます（メディエーション）。
 本項では、Fluct の広告を表示するためにアプリに追加するもの（Fluct アダプターと FluctSDK）と、その設定を示します。
+本項の手順 2 以降には、Arutana SDK の導入手順に追加する作業だけを記載しています。Arutana SDK のほかの手順書で済んでいる場合がある作業には、その旨を書いています。
 
 開発環境として Android Studio を利用し、インストール後の各種設定は準備されていることを前提にした手順となります。
 
@@ -41,17 +42,27 @@ Google Mobile Services のライセンスがない端末（Fire OS 搭載端末�
 
 ### 導入の流れ
 
-1\. Fluct アダプターを追加します
+1\. Arutana SDK を導入します（導入済みの場合は不要）
 <br>↓<br>
-2\. FluctSDK を追加します
+2\. Fluct アダプターを追加します
 <br>↓<br>
-3\. AndroidManifest.xml を修正します
+3\. FluctSDK を追加します
+<br>↓<br>
+4\. AndroidManifest.xml を修正します
 
 広告表示の実装（コード）と proguard の設定の変更は不要です。
 
-# 1. Fluct アダプターを追加する
+# 1. Arutana SDK を導入する
 
-Arutana SDK はこれまでどおり追加してください。
+Fluct の広告は、Arutana のバナー広告・インタースティシャル広告の枠に表示します。Arutana SDK を導入していない場合は、先に次の手順で Arutana SDK を導入し、Arutana の広告を表示できるようにしてください。
+
+- [SDK インストール手順](https://github.com/Locationvalue/arutana_Android_SDK/blob/main/doc/sdk_install.md)
+- [バナー広告導入手順](https://github.com/Locationvalue/arutana_Android_SDK/blob/main/doc/banner_ad.md)（バナー広告で Fluct を表示する場合）
+- [モーダル広告導入手順](https://github.com/Locationvalue/arutana_Android_SDK/blob/main/doc/modal_ad.md)（インタースティシャル広告で Fluct を表示する場合）
+
+Arutana SDK を導入済みで、Arutana の広告を表示できている場合、この手順は不要です。
+
+# 2. Fluct アダプターを追加する
 
 ### ダウンロードする
 
@@ -70,7 +81,7 @@ dependencies {
 }
 ```
 
-# 2. FluctSDK を追加する
+# 3. FluctSDK を追加する
 
 FluctSDK は、Fluct アダプターには含まれていません。アプリに追加してください。
 
@@ -96,18 +107,18 @@ dependencies {
 詳しくは、Fluct のスタートガイドを御覧ください。
 https://voyagegroup.github.io/FluctSDK-Doc/#/fluctsdk-android/start
 
-# 3. AndroidManifest.xml を修正する
+# 4. AndroidManifest.xml を修正する
 
-FluctSDK が使う権限を追加してください。
+FluctSDK が使う権限のうち、`com.google.android.gms.permission.AD_ID` を追加してください。Android 12（API Level 31）以降をサポートする場合に強く推奨されています。
 
 ```
 <manifest ...>
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-    <!-- Android 12（API Level 31）以降をサポートする場合に強く推奨されています -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
 </manifest>
 ```
+
+[Advertising ID を利用した配信実施時の実装方法](https://github.com/Locationvalue/arutana_Android_SDK/blob/main/doc/advertising_id.md) に沿って追加済みの場合、この手順は不要です。
+FluctSDK が使うほかの権限（`android.permission.INTERNET`、`android.permission.ACCESS_NETWORK_STATE`）は Arutana SDK に含まれており、ビルド時にアプリへ自動で追加されるので、追加は不要です。
 
 Google Play のデータセーフティーの申告内容は、Fluct の次のページを御覧ください。
 https://voyagegroup.github.io/FluctSDK-Doc/#/fluctsdk-android/others/data-safety
