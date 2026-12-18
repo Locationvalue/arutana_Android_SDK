@@ -27,6 +27,8 @@ Google Mobile Services のライセンスがない端末（Fire OS 搭載端末�
 - Arutana から配信する広告がない
 - アプリに Fluct アダプターと FluctSDK が組み込まれている
 
+広告 ID（Advertising ID）の利用は、Fluct の広告を表示する条件ではありません（後述の「広告 ID の扱い（任意）」を御覧ください）。
+
 次の場合は Fluct の広告を表示せず、これまでどおりの通知をします。
 
 - 通信エラー・オフラインなど、Arutana の広告を取得できなかった場合
@@ -47,10 +49,10 @@ Google Mobile Services のライセンスがない端末（Fire OS 搭載端末�
 2\. Fluct アダプターを追加します
 <br>↓<br>
 3\. FluctSDK を追加します
-<br>↓<br>
-4\. AndroidManifest.xml を修正します
 
-広告表示の実装（コード）と proguard の設定の変更は不要です。
+必ず行う作業は、手順 1〜3 です。広告表示の実装（コード）と proguard の設定の変更は不要です。
+
+広告 ID の扱いは任意の設定です。アプリの方針に合わせて、後述の「広告 ID の扱い（任意）」で選んでください。FluctSDK を追加すると、広告 ID の権限がアプリに自動で追加されるので、広告 ID を利用しないアプリは確認してください。
 
 # 1. Arutana SDK を導入する
 
@@ -107,25 +109,51 @@ dependencies {
 詳しくは、Fluct のスタートガイドを御覧ください。
 https://voyagegroup.github.io/FluctSDK-Doc/#/fluctsdk-android/start
 
-# 4. AndroidManifest.xml を修正する
+### 権限について
 
-FluctSDK が使う権限のうち、`com.google.android.gms.permission.AD_ID` を追加してください。Android 12（API Level 31）以降をサポートする場合に強く推奨されています。
-
-```
-<manifest ...>
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
-</manifest>
-```
-
-[Advertising ID を利用した配信実施時の実装方法](https://github.com/Locationvalue/arutana_Android_SDK/blob/main/doc/advertising_id.md) に沿って追加済みの場合、この手順は不要です。
-FluctSDK が使うほかの権限（`android.permission.INTERNET`、`android.permission.ACCESS_NETWORK_STATE`）は Arutana SDK に含まれており、ビルド時にアプリへ自動で追加されるので、追加は不要です。
-
-Google Play のデータセーフティーの申告内容は、Fluct の次のページを御覧ください。
-https://voyagegroup.github.io/FluctSDK-Doc/#/fluctsdk-android/others/data-safety
+FluctSDK が必要とする権限（`android.permission.INTERNET`、`android.permission.ACCESS_NETWORK_STATE`）は Arutana SDK に含まれており、ビルド時にアプリへ自動で追加されるので、追加は不要です。
+広告 ID の権限（`com.google.android.gms.permission.AD_ID`）は必須ではありません。後述の「広告 ID の扱い（任意）」を御覧ください。
 
 ### proguard について
 
 Arutana SDK と Fluct アダプターには、必要な proguard の設定を同梱しています。アプリ側での追加の設定は不要です。
+
+### Google Play のデータセーフティー
+
+FluctSDK が収集するデータは、Fluct の次のページを御覧ください。広告 ID を利用するかどうかに関わらず、データセーフティーの申告に含めてください。
+https://voyagegroup.github.io/FluctSDK-Doc/#/fluctsdk-android/others/data-safety
+
+# 広告 ID の扱い（任意）
+
+本項の設定は任意です。広告 ID を利用しなくても、Fluct の広告は表示されます。
+
+### FluctSDK を追加すると、広告 ID の権限が自動で追加されます
+
+FluctSDK は、広告 ID を取得するライブラリ（`com.google.android.gms:play-services-ads-identifier`）を使っています。このライブラリに `com.google.android.gms.permission.AD_ID` の権限が含まれているため、FluctSDK を追加すると、アプリの AndroidManifest.xml に書かなくても、ビルド時にこの権限がアプリへ追加されます。
+この権限があると、FluctSDK は広告 ID を取得して広告のリクエストに使います（ユーザーが広告 ID の利用を拒否している場合を除きます）。
+
+Arutana の配信で広告 ID を利用するかどうかは、この権限とは別です。[Advertising ID を利用した配信実施時の実装方法](https://github.com/Locationvalue/arutana_Android_SDK/blob/main/doc/advertising_id.md) の実装をしない限り、Arutana SDK は広告 ID を利用しません。
+
+### 広告 ID を利用する場合（Fluct の推奨）
+
+Fluct は、Android 12（API Level 31）以降をサポートする場合、この権限を付けることを強く推奨しています。権限は自動で追加されているので、追加の作業はありません。
+
+Google Play Console で、広告 ID の申告をしてください。必要に応じて、アプリのプライバシーポリシーや利用者への説明も見直してください。
+
+### 広告 ID を利用しない場合
+
+アプリの AndroidManifest.xml に次の行を追加し、自動で追加された権限を取り除いてください。
+
+```
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" ...>
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
+</manifest>
+```
+
+- 権限を取り除くと、targetSdkVersion 33 以上のアプリでは広告 ID を取得できなくなり、ユーザーが広告 ID の利用を拒否している場合と同じ扱いになります。Fluct の広告は表示されますが、配信される広告が減る場合があります。
+- この設定はアプリ全体に効きます。Arutana の配信やほかの SDK で広告 ID を利用している場合は、取り除かないでください。
+- 権限が取り除かれたかは、Android Studio で AndroidManifest.xml を開き、Merged Manifest タブで確認できます。
 
 # 広告の表示について
 
