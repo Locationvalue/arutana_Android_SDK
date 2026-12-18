@@ -142,6 +142,8 @@ Google Play Console で、広告 ID の申告をしてください。必要に�
 
 ### 広告 ID を利用しない場合
 
+権限を取り除いて広告 ID の取得を止められるのは、targetSdkVersion 33 以上のアプリだけです。targetSdkVersion 32 以下のアプリでは、権限を取り除いても FluctSDK は広告 ID を取得します（ユーザーが広告 ID の利用を拒否している場合を除きます）。Fluct アダプターには広告 ID の取得を止める設定がないため、広告 ID を利用しない場合は targetSdkVersion を 33 以上にしてください。
+
 アプリの AndroidManifest.xml に次の行を追加し、自動で追加された権限を取り除いてください。
 
 ```
@@ -151,7 +153,7 @@ Google Play Console で、広告 ID の申告をしてください。必要に�
 </manifest>
 ```
 
-- 権限を取り除くと、targetSdkVersion 33 以上のアプリでは広告 ID を取得できなくなり、ユーザーが広告 ID の利用を拒否している場合と同じ扱いになります。Fluct の広告は表示されますが、配信される広告が減る場合があります。
+- 権限を取り除くと、広告 ID を取得できなくなり、ユーザーが広告 ID の利用を拒否している場合と同じ扱いになります。Fluct の広告は表示されますが、配信される広告が減る場合があります。
 - この設定はアプリ全体に効きます。Arutana の配信やほかの SDK で広告 ID を利用している場合は、取り除かないでください。
 - 権限が取り除かれたかは、Android Studio で AndroidManifest.xml を開き、Merged Manifest タブで確認できます。
 
