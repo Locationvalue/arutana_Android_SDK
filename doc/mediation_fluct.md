@@ -93,7 +93,14 @@ FluctSDK は、Fluct アダプターには含まれていません。アプリ�
 repositories {
     google()
     // 以下を追加
-    maven { url 'https://voyagegroup.github.io/FluctSDK-Android/m2/repository' }
+    maven {
+        url 'https://voyagegroup.github.io/FluctSDK-Android/m2/repository'
+        content {
+            includeGroupByRegex("jp\\.fluct.*")
+            // FluctSDK が依存する OMID ライブラリ（Fluct 用ビルド）
+            includeGroup("com.iab.omid.library")
+        }
+    }
 }
 ```
 
