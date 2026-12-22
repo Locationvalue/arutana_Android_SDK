@@ -101,6 +101,22 @@ public class MainActivity extends AppCompatActivity implements ArutanaListener {
     android:background="@android:color/white" />
 ```
 
+#### 広告の表示サイズについて
+
+バナー広告の基準サイズは 320×100（dp）です。広告は、コンテナに収まる最大の大きさに、縦横比（320:100）を保ったまま拡大・縮小して表示されます。拡大率を SDK に指定する必要はありません。
+
+コンテナの `android:layout_width` と `android:layout_height` は、次のように設定してください。
+
+| 表示方法 | `layout_width` | `layout_height` | 広告の大きさ |
+| ---- | ---- | ---- | ---- |
+| 横幅いっぱいに表示する（上記の例） | `match_parent` | `wrap_content` | 高さは「幅 × 100 / 320」（例: 幅 411dp の端末では 411×約 128dp） |
+| 固定サイズで表示する | `320dp` | `wrap_content` | 320×100dp |
+
+- 横幅いっぱいに表示する場合は、コンテナの左右と親のレイアウトに、余白（margin / padding）を付けないでください。余白を付けると、その分だけ広告が小さくなります。
+- `layout_height` は `wrap_content` を推奨します。高さを固定すると、縦横比が 320:100 と異なる場合に上下または左右に余白ができます。また、広告がないときもコンテナの高さが残ります。
+- タブレットや横向きの画面では、広告の高さも大きくなります。大きくしすぎたくない場合は、`layout_width` に固定の幅（例: `480dp`）を指定するなど、コンテナの幅を制限してください。
+- Fluct の広告の表示サイズは、[Fluct メディエーション導入手順](./mediation_fluct.md)を参照してください。
+
 ### 3. 広告表示の動作確認
 
 広告の動作を確認するために、以下の条件でアプリを実行してください。
