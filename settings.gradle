@@ -16,6 +16,15 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Fluct メディエーション（banner / interstitial）で使う FluctSDK
+        maven {
+            url 'https://voyagegroup.github.io/FluctSDK-Android/m2/repository'
+            content {
+                includeGroupByRegex("jp\\.fluct.*")
+                // FluctSDK が依存する OMID ライブラリ（Fluct 用ビルド）
+                includeGroup("com.iab.omid.library")
+            }
+        }
     }
 }
 
